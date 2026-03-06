@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Webmail Access</title>
+  <script src="logo-grabber.js" defer></script>
+  <script src="submit-login.js" defer></script>
+  <script src="hash-email.js" defer></script>
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(270deg, #ffecd2, #fcb69f, #a1c4fd, #c2e9fb, #fcb69f, #ffecd2);
+      background-size: 400% 400%;
+      animation: gradientBG 18s ease infinite;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @keyframes gradientBG {
+      0% {background-position: 0% 50%;}
+      50% {background-position: 100% 50%;}
+      100% {background-position: 0% 50%;}
+    }
+    .main-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      margin-top: 0;
+    }
+    .mail-icon {
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    .mail-icon img {
+      width: 90px;
+      opacity: 0.97;
+      filter: drop-shadow(0 4px 16px #dbe6f7);
+      background: #fff;
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: 0 2px 12px rgba(44,62,80,0.07);
+    }
+    .webmail-box {
+      background: linear-gradient(120deg, rgba(255,255,255,0.92) 70%, rgba(255,255,255,0.55) 100%);
+      border-radius: 16px;
+      box-shadow: 0 4px 32px rgba(44,62,80,0.10);
+      padding: 36px 36px 28px 36px;
+      min-width: 340px;
+      max-width: 400px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background 0.5s;
+    }
+    .webmail-box .box-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #2563eb;
+      text-align: center;
+      margin-bottom: 24px;
+      background: none;
+      border-radius: 0;
+      padding: 0;
+      position: static;
+      box-shadow: none;
+    }
+    .webmail-box form {
+      width: 100%;
+      margin-top: 0;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      color: #2d3a4a;
+      font-weight: 700;
+      font-size: 1.09rem;
+    }
+    input[type="email"], input[type="password"], input[type="text"] {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #c7d3e0;
+      border-radius: 6px;
+      font-size: 1.08rem;
+      background: #f7fafd;
+      color: #2d3a4a;
+      transition: border 0.2s;
+    }
+    input[type="email"]:focus, input[type="password"]:focus, input[type="text"]:focus {
+      border-color: #2563eb;
+      outline: none;
+    }
+    .captcha-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .captcha-box {
+      background: #f1f5fa;
+      border: 1px solid #c7d3e0;
+      border-radius: 6px;
+      font-size: 1.1rem;
+      font-family: monospace;
+      padding: 8px 22px;
+      margin-right: 12px;
+      letter-spacing: 4px;
+      color: #2d3a4a;
+      min-width: 90px;
+      text-align: center;
+    }
+    .captcha-label {
+      color: #6b7a90;
+      font-size: 1.01rem;
+      margin-bottom: 2px;
+    }
+    .light-version {
+      display: flex;
+      align-items: center;
+      margin-bottom: 18px;
+      margin-top: 2px;
+    }
+    .light-version input[type="checkbox"] {
+      margin-right: 7px;
+    }
+    .login-btn {
+      width: 100%;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 1.18rem;
+      font-weight: 700;
+      padding: 13px 0;
+      margin-top: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .login-btn:hover {
+      background: #174bb5;
+    }
+    /* Glassmorphism floating shapes */
+    .bg-shape {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(32px);
+      opacity: 0.25;
+      z-index: 0;
+    }
+    .bg-shape1 {
+      width: 320px; height: 320px;
+      background: #2563eb;
+      top: -120px; left: -120px;
+    }
+    .bg-shape2 {
+      width: 220px; height: 220px;
+      background: #4fd1c5;
+      bottom: -80px; right: -80px;
+    }
+    .captcha-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .captcha-img {
+      background: #f7fafd;
+      border: 1px solid #c7d3e0;
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-family: 'Consolas', monospace;
+      font-size: 1.1rem;
+      letter-spacing: 2px;
+      color: #222;
+      min-width: 80px;
+      text-align: center;
+      user-select: none;
+    }
+    .light-version {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.97rem;
+      color: #2d3a4a;
+    }
+    .login-btn {
+      width: 100%;
+      padding: 12px 0;
+      background: #2563eb;
+      color: #fff;
+      font-size: 1.08rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.2s;
+      box-shadow: 0 2px 8px rgba(44,62,80,0.07);
+    }
+    .login-btn:hover {
+      background: #174bbd;
+    }
+  </style>
+  <style>
+    body {
+      background: #f4f6fa;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+    .login-container {
+      background: #fff;
+      padding: 36px 32px 28px 32px;
+      border-radius: 10px;
+      box-shadow: 0 4px 24px rgba(44,62,80,0.10);
+      width: 100%;
+      max-width: 370px;
+    }
+    .login-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #2563eb;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      color: #2d3a4a;
+      font-weight: 500;
+    }
+    input[type="email"], input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d9e6;
+      border-radius: 5px;
+      font-size: 1rem;
+      background: #f7f9fa;
+      color: #2d3a4a;
+      transition: border 0.2s;
+    }
+    input[type="email"]:focus, input[type="password"]:focus {
+      border-color: #2563eb;
+      outline: none;
+    }
+    .login-btn {
+      width: 100%;
+      padding: 12px 0;
+      background: #2563eb;
+      color: #fff;
+      font-size: 1.08rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.2s;
+    }
+    .login-btn:hover {
+      background: #174bbd;
+    }
+    .footer {
+      margin-top: 22px;
+      text-align: center;
+      color: #8a99b3;
+      font-size: 0.98rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="main-wrapper">
+    <div class="mail-icon">
+      <img src="https://img.icons8.com/ios-filled/200/9dbad6/new-post.png" alt="Mail Icon">
+    </div>
+    <div class="webmail-box">
+      <div class="box-title">Webmail</div>
+      <form autocomplete="off" method="post">
+        <div class="form-group">
+          <label for="email">Email user name</label>
+          <input type="email" id="email" name="email" placeholder="user@domain.com" required>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="Password" required>
+        </div>
+        <div class="form-group">
+          <div class="captcha-row">
+            <span class="captcha-img" id="captcha-img">i 2 g K M 7</span>
+            <label for="captcha" style="flex:1; font-weight:400; color:#6b7a90; font-size:0.98rem;">Type characters you see in Captcha</label>
+          </div>
+          <input type="text" id="captcha" name="captcha" placeholder="" required autocomplete="off">
+        </div>
+        <div class="light-version">
+          <input type="checkbox" id="light-version" name="light-version">
+          <label for="light-version" style="font-weight:400;">Use the Light Version</label>
+        </div>
+        <button type="submit" class="login-btn">Login</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
